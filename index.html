@@ -21,7 +21,6 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 </head>
 <body>
 
-<!-- MENU LOGIN -->
 <div id="loginMenu" class="card">
 <h1>PENCET BEBEK</h1>
 <p>Login dulu buat main!</p>
@@ -35,7 +34,6 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 <p>Versi 2.1</p>
 </div>
 
-<!-- MENU PLAY -->
 <div id="playMenu" class="card hidden">
 <div class="topbar">
 <button class="logoutBtn" onclick="logoutGoogle()">LOG OUT</button>
@@ -56,7 +54,6 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyDLZWd33ay2YJmRZXmW80nLywXxi4lz0Tg",
   authDomain: "game-klik-bebek.firebaseapp.com",
@@ -66,14 +63,11 @@ const firebaseConfig = {
   appId: "1:181678675734:web:3cf1667ccd94a6c0b6a237",
   measurementId: "G-WM1EXJ9BR5"
 };
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
-
 let koin = parseInt(localStorage.getItem("bebekKoin") || "0");
 let perKlik = parseInt(localStorage.getItem("bebekPerKlik") || "1");
-
 function updateUI(){
   document.getElementById("koin").innerText = koin;
   document.getElementById("perKlik").innerText = perKlik;
@@ -81,61 +75,28 @@ function updateUI(){
   localStorage.setItem("bebekPerKlik", perKlik);
 }
 updateUI();
-
-window.klikBebek = function(){
-  koin += perKlik;
-  updateUI();
-}
-
+window.klikBebek = function(){ koin += perKlik; updateUI(); }
 window.beli = function(harga, kelipatan){
-  if(koin >= harga){
-    koin -= harga;
-    perKlik = kelipatan;
-    document.getElementById("shopInfo").innerText = "Berhasil beli! Per klik jadi " + kelipatan;
-    updateUI();
-  } else {
-    document.getElementById("shopInfo").innerText = "Koin kurang!";
-  }
+  if(koin >= harga){ koin -= harga; perKlik = kelipatan; document.getElementById("shopInfo").innerText = "Berhasil beli! Per klik jadi " + kelipatan; updateUI(); }
+  else { document.getElementById("shopInfo").innerText = "Koin kurang!"; }
 }
-
-window.loginGoogle = function(){
-  signInWithPopup(auth, provider).catch((e)=>{
-    document.getElementById("loginInfo").innerText = e.message;
-  });
-}
-
+window.loginGoogle = function(){ signInWithPopup(auth, provider).catch((e)=>{ document.getElementById("loginInfo").innerText = e.message; }); }
 window.loginEmail = function(){
   let e = document.getElementById("emailLogin").value;
   let p = document.getElementById("passLogin").value;
-  signInWithEmailAndPassword(auth, e, p).catch((err)=>{
-    document.getElementById("loginInfo").innerText = err.message;
-  });
+  signInWithEmailAndPassword(auth, e, p).catch((err)=>{ document.getElementById("loginInfo").innerText = err.message; });
 }
-
 window.buatAkun = function(){
   let e = document.getElementById("emailLogin").value;
   let p = document.getElementById("passLogin").value;
-  createUserWithEmailAndPassword(auth, e, p).catch((err)=>{
-    document.getElementById("loginInfo").innerText = err.message;
-  });
+  createUserWithEmailAndPassword(auth, e, p).catch((err)=>{ document.getElementById("loginInfo").innerText = err.message; });
 }
-
 window.logoutGoogle = function(){
-  signOut(auth).then(()=>{
-    document.getElementById("loginMenu").classList.remove("hidden");
-    document.getElementById("playMenu").classList.add("hidden");
-  });
+  signOut(auth).then(()=>{ document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); });
 }
-
 onAuthStateChanged(auth, (user)=>{
-  if(user){
-    document.getElementById("loginMenu").classList.add("hidden");
-    document.getElementById("playMenu").classList.remove("hidden");
-    document.getElementById("namaUser").innerText = user.displayName || user.email.split("@")[0];
-  } else {
-    document.getElementById("loginMenu").classList.remove("hidden");
-    document.getElementById("playMenu").classList.add("hidden");
-  }
+  if(user){ document.getElementById("loginMenu").classList.add("hidden"); document.getElementById("playMenu").classList.remove("hidden"); document.getElementById("namaUser").innerText = user.displayName || user.email.split("@")[0]; }
+  else { document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); }
 });
 </script>
 </body>
