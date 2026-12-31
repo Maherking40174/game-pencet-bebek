@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Game Klik Bebek 🦆🛒 v1.3</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#1a1a1a;height:100vh;overflow:hidden;font-family:Arial;perspective:1000px}
+        .layarAkun{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:masukMenu 1s ease-out}
+        .kotakAkun{background:#252525;padding:40px;border-radius:16px;border:2px solid #22c55e;width:90%;max-width:360px;box-shadow:0 0 30px rgba(34,197,94,0.25)}
+        .kotakAkun h2{color:white;text-align:center;margin-bottom:25px;font-size:30px}
+        .kotakAkun h2 span{color:#22c55e}
+        .kotakAkun input{width:100%;padding:14px;margin-bottom:15px;font-size:18px;border:none;border-radius:10px;outline:none}
+        .pass-wrap{position:relative;width:100%}
+        .pass-wrap input{padding-right:52px}
+        .tombolMata{position:absolute;right:10px;top:10px;font-size:22px;background:none;border:none;cursor:pointer}
+        .pesan{text-align:center;margin-bottom:15px;font-weight:bold;display:none}
+        .sukses{color:#4ade80}
+        .salah{color:#ff4444}
+        .tombolUtama{width:100%;padding:14px;font-size:20px;font-weight:bold;border:none;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:white;cursor:pointer}
+        .garisAtau{display:flex;align-items:center;color:#888;margin:16px 0;font-size:14px}
+        .garisAtau:before,.garisAtau:after{content:"";flex:1;height:1px;background:#444;margin:0 10px}
+        .tombolGoogle{width:100%;padding:13px;font-size:18px;font-weight:bold;border:none;border-radius:10px;background:white;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+        .teksPindah{color:#cccccc;text-align:center;margin-top:18px;cursor:pointer}
+        .teksPindah span{color:#3b82f6;font-weight:bold}
+        .menu{display:none;height:100vh;flex-direction:column;align-items:center;justify-content:center;animation:masukMenu 1s ease-out}
+        @keyframes masukMenu{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        h1{color:white;margin-bottom:10px;font-size:36px}
+        .namaPemain{color:#22c55e;font-size:20px;margin-bottom:30px;text-align:center;padding:0 20px}
+        .tombol{width:240px;padding:18px;margin:10px;font-size:22px;font-weight:bold;border:none;border-radius:12px;cursor:pointer}
+        #play{background:linear-gradient(135deg,#22c55e,#16a34a);color:white}
+        #shopMenu{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111}
+        #pengaturan{background:linear-gradient(135deg,#3b82f6,#2563eb);color:white}
+        #fps{background:linear-gradient(135deg,#eab308,#ca8a04);color:#111}
+        .layarGame{display:none;height:100vh;position:relative}
+        .skor{position:absolute;top:20px;left:20px;color:white;font-size:28px;font-weight:bold;z-index:99}
+        .tombolKembali{position:absolute;top:20px;right:20px;padding:10px 20px;font-size:18px;background:#ef4444;color:white;border:none;border-radius:8px;cursor:pointer;z-index:100}
+        .tombolShop{position:absolute;top:70px;right:20px;padding:10px 20px;font-size:18px;background:#f59e0b;color:#111;border:none;border-radius:8px;cursor:pointer;z-index:100;font-weight:bold}
+        .bebek{position:absolute;font-size:80px;cursor:pointer;user-select:none;animation:melayang 2s ease-in-out infinite alternate}
+        @keyframes melayang{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+        .poinNaik{position:absolute;color:#facc15;font-size:24px;font-weight:bold;pointer-events:none;animation:terbang 0.8s ease-out forwards}
+        @keyframes terbang{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-50px)}}
+        .shopModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:200;align-items:center;justify-content:center}
+        .shopKotak{background:#2a2a2a;padding:30px;border-radius:16px;width:90%;max-width:400px;border:2px solid #f59e0b}
+        .shopKotak h2{color:#facc15;text-align:center;margin-bottom:25px;font-size:28px}
+        .itemShop{background:#383838;padding:15px;margin:10px 0;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+        .infoItem h3{color:white;font-size:18px}
+        .infoItem p{color:#aaa;font-size:14px}
+        .beliBtn{padding:8px 16px;background:#22c55e;color:white;border:none;border-radius:6px;cursor:pointer;font-weight:bold}
+        .beliBtn:disabled{background:#555;opacity:0.6}
+        .statusUpgrade{color:#4ade80;font-size:12px;margin-top:4px}
+        .tutupShop{margin-top:20px;width:100%;padding:12px;background:#ef4444;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer;font-weight:bold}
+        .uangShop{color:#facc15;text-align:right;font-size:20px;font-weight:bold;margin-bottom:15px}
+    </style>
+    <!-- FIREBASE v1.3 GOOGLE ASLI -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="layarAkun" id="layarAkun">
+        <div class="kotakAkun">
+            <h2>🦆 <span>GAME KLIK BEBEK</span></h2>
+            <div class="pesan" id="pesanAkun"></div>
+            <input type="text" id="inputNama" placeholder="Masukkan Nama..." autocomplete="off">
+            <div class="pass-wrap">
+                <input type="password" id="inputPass" placeholder="Masukkan Password...">
+                <button class="tombolMata" id="tombolMata" type="button">👁️</button>
+            </div>
+            <button class="tombolUtama" id="tombolAkun">LOGIN</button>
+            <div class="garisAtau">ATAU</div>
+            <button class="tombolGoogle" id="tombolGoogle">G Lanjutkan dengan Google</button>
+            <div class="teksPindah" id="pindahMode">Belum punya akun? <span>Klik untuk buat akun!</span></div>
+        </div>
+    </div>
+
+    <div class="menu" id="menuAwal">
+        <h1>🦆 GAME KLIK BEBEK</h1>
+        <div class="namaPemain" id="tampilNama"></div>
+        <button class="tombol" id="play">▶ PLAY</button>
+        <button class="tombol" id="shopMenu">🛒 SHOP</button>
+        <button class="tombol" id="pengaturan">⚙ PENGATURAN</button>
+        <button class="tombol" id="fps">📊 FPS</button>
+    </div>
+
+    <div class="layarGame" id="game">
+        <div class="skor">Points : <span id="nilai">0</span></div>
+        <button class="tombolKembali" id="kembaliMenu">✖ Tutup</button>
+        <button class="tombolShop" id="bukaShop">🛒 SHOP</button>
+        <div id="wadahBebek"></div>
+    </div>
+
+    <div class="shopModal" id="shopModal">
+        <div class="shopKotak">
+            <h2>🛒 SHOP UPGRADE</h2>
+            <div class="uangShop">💰 Points: <span id="poinShop">0</span></div>
+            <div class="itemShop"><div class="infoItem"><h3>🦆 Tambah Bebek</h3><p>Bebek tambah 1 (maks 5)</p><div class="statusUpgrade" id="statusBebek">Jumlah: 1/5</div></div><button class="beliBtn" id="beliBebek">💰 50</button></div>
+            <div class="itemShop"><div class="infoItem"><h3>💰 Double Poin</h3><p>Setiap klik x2 poin</p><div class="statusUpgrade" id="statusDouble">Belum Dibeli</div></div><button class="beliBtn" id="beliDouble">💰 100</button></div>
+            <div class="itemShop"><div class="infoItem"><h3>🐌 Bebek Lambat</h3><p>Bebek pindah lebih pelan</p><div class="statusUpgrade" id="statusLambat">Belum Dibeli</div></div><button class="beliBtn" id="beliLambat">💰 75</button></div>
+            <button class="tutupShop" id="tutupShop">✖ Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG DARI FIREBASE KAMU - game-klik-bebek
+        const firebaseConfig = {
+          apiKey: "AIzaSyDLZWd33ay2YJmRZXmW80nLyXwXi4lz0Tg",
+          authDomain: "game-klik-bebek.firebaseapp.com",
+          projectId: "game-klik-bebek",
+          storageBucket: "game-klik-bebek.firebasestorage.app",
+          messagingSenderId: "181678675734",
+          appId: "1:181678675734:web:3cf1667ccd94a6c0b6a237",
+          measurementId: "G-WM1EXJ9BR5"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+        let points = 0;
+        let jumlahBebek = 1;
+        let hargaBebek = 50;
+        let punyaDouble = false;
+        let hargaDouble = 100;
+        let punyaLambat = false;
+        let hargaLambat = 75;
+        let bebekElements = [];
+        let pindahInterval = 2000;
+        let timerPindah;
+        let modeDaftar = false;
+
+        const layarAkun = document.getElementById('layarAkun');
+        const menu = document.getElementById('menuAwal');
+        const game = document.getElementById('game');
+        const nilai = document.getElementById('nilai');
+        const wadahBebek = document.getElementById('wadahBebek');
+        const tampilNama = document.getElementById('tampilNama');
+        const inputNama = document.getElementById('inputNama');
+        const inputPass = document.getElementById('inputPass');
+        const tombolAkun = document.getElementById('tombolAkun');
+        const pindahMode = document.getElementById('pindahMode');
+        const pesanAkun = document.getElementById('pesanAkun');
+
+        document.getElementById('tombolMata').onclick = function(){
+            if(inputPass.type === 'password'){ inputPass.type = 'text'; this.textContent = '🙈'; }
+            else { inputPass.type = 'password'; this.textContent = '👁️'; }
+        };
+
+        function masukMenu(nama){
+            tampilNama.textContent = "👤 Pemain: " + nama;
+            layarAkun.style.display = "none";
+            menu.style.display = "flex";
+        }
+
+        // GOOGLE ASLI v1.3
+        document.getElementById('tombolGoogle').onclick = function(){
+            auth.signInWithPopup(googleProvider).then(function(result){
+                let nama = result.user.displayName || result.user.email;
+                masukMenu(nama + " (Google)");
+            }).catch(function(error){
+                alert("Gagal login Google: " + error.message);
+            });
+        };
+
+        function tampilPesan(teks, tipe){
+            pesanAkun.textContent = teks;
+            pesanAkun.className = "pesan " + tipe;
+            pesanAkun.style.display = "block";
+        }
+        function gantiMode(){
+            modeDaftar = !modeDaftar;
+            if(modeDaftar){ tombolAkun.textContent = "BUAT AKUN"; pindahMode.innerHTML = "Sudah punya akun? <span>Klik untuk Login!</span>"; }
+            else { tombolAkun.textContent = "LOGIN"; pindahMode.innerHTML = "Belum punya akun? <span>Klik untuk buat akun!</span>"; }
+            pesanAkun.style.display = "none";
+        }
+        pindahMode.onclick = gantiMode;
+        tombolAkun.onclick = function(){
+            let nama = inputNama.value.trim();
+            let pass = inputPass.value.trim();
+            if(nama === "" || pass === ""){ tampilPesan("Nama dan Password tidak boleh kosong!", "salah"); return; }
+            if(modeDaftar){
+                if(localStorage.getItem("akun_" + nama)){ tampilPesan("Nama ini sudah dipakai!", "salah"); }
+                else { localStorage.setItem("akun_" + nama, pass); tampilPesan("Akun berhasil dibuat! Silakan login!", "sukses"); gantiMode(); }
+            }else{
+                let simpanPass = localStorage.getItem("akun_" + nama);
+                if(simpanPass && simpanPass === pass){ masukMenu(nama); }
+                else{ tampilPesan("Nama atau Password salah!", "salah"); }
+            }
+        };
+        function updateShopUI(){
+            document.getElementById('poinShop').textContent = points;
+            document.getElementById('statusBebek').textContent = "Jumlah: " + jumlahBebek + "/5";
+            document.getElementById('beliBebek').textContent = "💰 " + hargaBebek;
+            document.getElementById('beliBebek').disabled = (jumlahBebek >= 5 || points < hargaBebek);
+            document.getElementById('statusDouble').textContent = punyaDouble ? "Sudah Dibeli ✅" : "Belum Dibeli";
+            document.getElementById('beliDouble').textContent = punyaDouble ? "DIBELI" : "💰 " + hargaDouble;
+            document.getElementById('beliDouble').disabled = (punyaDouble || points < hargaDouble);
+            document.getElementById('statusLambat').textContent = punyaLambat ? "Sudah Dibeli ✅" : "Belum Dibeli";
+            document.getElementById('beliLambat').textContent = punyaLambat ? "DIBELI" : "💰 " + hargaLambat;
+            document.getElementById('beliLambat').disabled = (punyaLambat || points < hargaLambat);
+        }
+        document.getElementById('shopMenu').onclick = () => { document.getElementById('shopModal').style.display = 'flex'; updateShopUI(); };
+        document.getElementById('bukaShop').onclick = () => { document.getElementById('shopModal').style.display = 'flex'; updateShopUI(); };
+        document.getElementById('tutupShop').onclick = () => { document.getElementById('shopModal').style.display = 'none'; };
+        document.getElementById('beliBebek').onclick = () => { if(points >= hargaBebek && jumlahBebek < 5){ points -= hargaBebek; jumlahBebek++; hargaBebek += 50; buatBebek(); nilai.textContent = points; updateShopUI(); } };
+        document.getElementById('beliDouble').onclick = () => { if(points >= hargaDouble && !punyaDouble){ points -= hargaDouble; punyaDouble = true; nilai.textContent = points; updateShopUI(); } };
+        document.getElementById('beliLambat').onclick = () => { if(points >= hargaLambat && !punyaLambat){ points -= hargaLambat; punyaLambat = true; pindahInterval = 4000; if(game.style.display === 'block'){ mulaiPindah(); } nilai.textContent = points; updateShopUI(); } };
+        function posisiAcak(el){ let x = Math.random() * (window.innerWidth - 120) + 10; let y = Math.random() * (window.innerHeight - 160) + 80; el.style.left = x + "px"; el.style.top = y + "px"; }
+        function buatBebek(){
+            let b = document.createElement('div'); b.className = 'bebek'; b.textContent = '🦆'; posisiAcak(b);
+            b.onclick = function(e){
+                let dapat = punyaDouble ? 2 : 1; points += dapat; nilai.textContent = points;
+                let p = document.createElement('div'); p.className = 'poinNaik'; p.textContent = '+' + dapat; p.style.left = e.clientX + 'px'; p.style.top = e.clientY + 'px'; document.body.appendChild(p); setTimeout(()=>p.remove(), 800); posisiAcak(b);
+            };
+            wadahBebek.appendChild(b); bebekElements.push(b);
+        }
+        function mulaiPindah(){ clearInterval(timerPindah); timerPindah = setInterval(()=>{ bebekElements.forEach(posisiAcak); }, pindahInterval); }
+        document.getElementById('play').onclick = () => { menu.style.display = 'none'; game.style.display = 'block'; if(bebekElements.length === 0){ for(let i=0;i<jumlahBebek;i++) buatBebek(); } mulaiPindah(); };
+        document.getElementById('kembaliMenu').onclick = () => { clearInterval(timerPindah); game.style.display = 'none'; menu.style.display = 'flex'; };
+        document.getElementById('pengaturan').onclick = () => { alert('PENGATURAN\nv1.3 GOOGLE ASLI\n- Login Google pake Firebase'); };
+        document.getElementById('fps').onclick = () => { alert('FPS: 60\nPoints: ' + points); };
+    </script>
+</body>
+</html>
