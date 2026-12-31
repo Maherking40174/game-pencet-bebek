@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Klik Bebek v1.6</title>
+<title>Game Klik Bebek v1.7</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px}
@@ -11,6 +11,8 @@ body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;pad
 input{width:90%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
 button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
 .btn-login{background:#00f;color:#fff}
+.btn-buat{background:#0f0;color:#000}
+.btn-kembali{background:#555;color:#fff}
 .bebek{font-size:110px;cursor:pointer;user-select:none}
 .bebek:active{transform:scale(0.9)}
 .shop{background:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left}
@@ -19,17 +21,19 @@ button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-s
 .foto{width:70px;height:70px;border-radius:50%;border:3px solid #0f0}
 .akun{background:#222;border-radius:10px;padding:10px;margin-bottom:10px}
 .btn-cek{background:#fff;color:#000}
+.link{color:#0af;cursor:pointer;text-decoration:underline;font-size:14px}
 </style>
 </head>
 <body>
 
+<!-- LOGIN -->
 <div class="box" id="loginBox">
 <h2 style="color:#0f0">🦆 GAME KLIK BEBEK</h2>
-<input id="nama" placeholder="Masukkan Nama...">
-<input id="pass" type="password" placeholder="Masukkan Password...">
-<button class="btn-login" onclick="loginBiasa()">LOGIN BIASA</button>
+<input id="nama" placeholder="Nama / Email...">
+<input id="pass" type="password" placeholder="Password...">
+<button class="btn-login" onclick="loginBiasa()">LOGIN</button>
+<p class="link" onclick="tampilBuat()">Belum punya akun? Buat Akun di sini!</p>
 <p style="font-size:13px;color:#aaa">--- atau ---</p>
-
 <div id="g_id_onload"
  data-client_id="181678675734-sp7j4hgqabbf3pr994t20s310tm26c34.apps.googleusercontent.com"
  data-callback="handleGoogle"
@@ -41,6 +45,19 @@ button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-s
 <p id="pesan" style="color:#f00"></p>
 </div>
 
+<!-- BUAT AKUN -->
+<div class="box hidden" id="buatBox">
+<h2 style="color:#0f0">📝 BUAT AKUN</h2>
+<input id="bNama" placeholder="Nama Kamu...">
+<input id="bEmail" placeholder="Email Kamu...">
+<input id="bPass" type="password" placeholder="Buat Password...">
+<input id="bPass2" type="password" placeholder="Ulangi Password...">
+<button class="btn-buat" onclick="buatAkun()">BUAT AKUN</button>
+<button class="btn-kembali" onclick="tampilLogin()">Kembali ke Login</button>
+<p id="pesanBuat" style="color:#f00"></p>
+</div>
+
+<!-- GAME -->
 <div class="box hidden" id="gameBox">
 <div class="akun">
 <img id="fotoAkun" class="foto" src="" style="display:none">
@@ -66,19 +83,54 @@ let coin = 0;
 let perKlik = 1;
 let totalKlik = 0;
 
+function tampilBuat(){
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("buatBox").classList.remove("hidden");
+}
+function tampilLogin(){
+  document.getElementById("buatBox").classList.add("hidden");
+  document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function buatAkun(){
+  let nama = document.getElementById("bNama").value.trim();
+  let email = document.getElementById("bEmail").value.trim();
+  let p1 = document.getElementById("bPass").value;
+  let p2 = document.getElementById("bPass2").value;
+  let pesan = document.getElementById("pesanBuat");
+  if(!nama || !email || !p1){ pesan.innerText = "Isi semua dulu!"; return; }
+  if(p1 !== p2){ pesan.innerText = "Password nya beda!"; return; }
+  let akun = {nama:nama, email:email, pass:p1};
+  localStorage.setItem("akun_bebek_" + email, JSON.stringify(akun));
+  localStorage.setItem("akun_bebek_" + nama, JSON.stringify(akun));
+  alert("Akun berhasil dibuat! Sekarang login!");
+  tampilLogin();
+  document.getElementById("nama").value = email;
+}
+
 function loginBiasa(){
-  let n = document.getElementById("nama").value;
+  let n = document.getElementById("nama").value.trim();
+  let p = document.getElementById("pass").value;
+  let data = localStorage.getItem("akun_bebek_" + n);
+  if(data){
+    let akun = JSON.parse(data);
+    if(akun.pass === p){
+      masuk(akun.nama, akun.email, "");
+      return;
+    } else {
+      document.getElementById("pesan").innerText = "Password salah!";
+      return;
+    }
+  }
   if(!n){ document.getElementById("pesan").innerText = "Isi nama dulu!"; return; }
+  // kalau belum buat akun, langsung masuk sebagai tamu
   masuk(n, "", "");
 }
 
 function handleGoogle(response){
   try{
     let data = parseJwt(response.credential);
-    let nama = data.name || data.email || "Google User";
-    let email = data.email || "";
-    let foto = data.picture || "";
-    masuk(nama, email, foto);
+    masuk(data.name || data.email, data.email || "", data.picture || "");
   }catch(e){
     document.getElementById("pesan").innerText = "Login Google gagal, coba lagi!";
   }
@@ -95,6 +147,7 @@ function parseJwt(token){
 
 function masuk(n, email, foto){
   document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("buatBox").classList.add("hidden");
   document.getElementById("gameBox").classList.remove("hidden");
   document.getElementById("judul").innerText = "Halo, " + n + "!";
   document.getElementById("emailAkun").innerText = email;
