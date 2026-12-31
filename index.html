@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pencet Bebek V2.1</title>
+<title>Pencet Bebek V2.4</title>
 <style>
 body{font-family:Arial,sans-serif;text-align:center;background:#b3e5fc;margin:0;padding:20px}
 .card{background:white;max-width:400px;margin:0 auto;padding:20px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,0.2);overflow:visible}
@@ -12,11 +12,16 @@ button{padding:12px 20px;border:none;border-radius:12px;font-weight:bold;cursor:
 #bebekBtn:active{transform:scale(0.9)}
 .loginBtn{background:white;border:2px solid #ccc !important}
 .logoutBtn{background:#ff4444;color:white;position:absolute;top:-20px;left:-20px;padding:8px 14px;font-size:13px;z-index:10}
+.guiBtn{background:#333;color:white;position:absolute;top:-20px;right:-20px;width:48px;height:48px;border-radius:50%;padding:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.guiBtn span{display:block;background:white;height:3px;border-radius:2px}
+.guiBtn span:nth-child(1){width:22px}
+.guiBtn span:nth-child(2){width:14px}
 .shopBtn{background:#ffcc00}
 input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10px}
 .hidden{display:none}
 .topbar{position:relative;padding-top:40px}
 .topbar h2{word-break:break-word}
+#guiMenu{background:#e3f2fd;border-radius:15px;padding:15px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -31,14 +36,24 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 <button onclick="loginEmail()" style="background:#2196F3;color:white;">LOGIN</button>
 <button onclick="buatAkun()" style="background:#4CAF50;color:white;">BUAT AKUN</button>
 <p id="loginInfo" style="color:red"></p>
-<p>Versi 2.1</p>
+<p>Versi 2.4</p>
 </div>
 
 <div id="playMenu" class="card hidden">
 <div class="topbar">
 <button class="logoutBtn" onclick="logoutGoogle()">LOG OUT</button>
+<button class="guiBtn" onclick="toggleGui()"><span></span><span></span></button>
 <h2>HALO, <span id="namaUser">Pemain</span>!</h2>
 </div>
+
+<div id="guiMenu" class="hidden">
+<h3>GUI MENU</h3>
+<p>Nama: <span id="guiNama">Pemain</span></p>
+<p>Koin: <span id="guiKoin">0</span></p>
+<p>Per Klik: <span id="guiPerKlik">1</span></p>
+<button onclick="toggleGui()" style="background:#ff4444;color:white;">TUTUP GUI</button>
+</div>
+
 <h1>KOIN: <span id="koin">0</span></h1>
 <button id="bebekBtn" onclick="klikBebek()">🦆</button>
 <p>Klik bebek nya!</p>
@@ -71,6 +86,8 @@ let perKlik = parseInt(localStorage.getItem("bebekPerKlik") || "1");
 function updateUI(){
   document.getElementById("koin").innerText = koin;
   document.getElementById("perKlik").innerText = perKlik;
+  document.getElementById("guiKoin").innerText = koin;
+  document.getElementById("guiPerKlik").innerText = perKlik;
   localStorage.setItem("bebekKoin", koin);
   localStorage.setItem("bebekPerKlik", perKlik);
 }
@@ -79,6 +96,10 @@ window.klikBebek = function(){ koin += perKlik; updateUI(); }
 window.beli = function(harga, kelipatan){
   if(koin >= harga){ koin -= harga; perKlik = kelipatan; document.getElementById("shopInfo").innerText = "Berhasil beli! Per klik jadi " + kelipatan; updateUI(); }
   else { document.getElementById("shopInfo").innerText = "Koin kurang!"; }
+}
+window.toggleGui = function(){
+  document.getElementById("guiMenu").classList.toggle("hidden");
+  updateUI();
 }
 window.loginGoogle = function(){ signInWithPopup(auth, provider).catch((e)=>{ document.getElementById("loginInfo").innerText = e.message; }); }
 window.loginEmail = function(){
@@ -95,7 +116,7 @@ window.logoutGoogle = function(){
   signOut(auth).then(()=>{ document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); });
 }
 onAuthStateChanged(auth, (user)=>{
-  if(user){ document.getElementById("loginMenu").classList.add("hidden"); document.getElementById("playMenu").classList.remove("hidden"); document.getElementById("namaUser").innerText = user.displayName || user.email.split("@")[0]; }
+  if(user){ document.getElementById("loginMenu").classList.add("hidden"); document.getElementById("playMenu").classList.remove("hidden"); document.getElementById("namaUser").innerText = user.displayName || user.email.split("@")[0]; document.getElementById("guiNama").innerText = user.displayName || user.email.split("@")[0]; }
   else { document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); }
 });
 </script>
