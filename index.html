@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Klik Bebek v1.5</title>
+<title>Game Klik Bebek v1.6</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px}
@@ -16,13 +16,15 @@ button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-s
 .shop{background:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left}
 .hidden{display:none}
 #googleBtn{display:flex;justify-content:center;margin:10px 0}
+.foto{width:70px;height:70px;border-radius:50%;border:3px solid #0f0}
+.akun{background:#222;border-radius:10px;padding:10px;margin-bottom:10px}
+.btn-cek{background:#fff;color:#000}
 </style>
 </head>
 <body>
 
 <div class="box" id="loginBox">
 <h2 style="color:#0f0">🦆 GAME KLIK BEBEK</h2>
-<p style="color:#0f0;font-weight:bold">v1.5 - LOGIN GOOGLE ASLI</p>
 <input id="nama" placeholder="Masukkan Nama...">
 <input id="pass" type="password" placeholder="Masukkan Password...">
 <button class="btn-login" onclick="loginBiasa()">LOGIN BIASA</button>
@@ -36,12 +38,16 @@ button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-s
 <div id="googleBtn">
 <div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left"></div>
 </div>
-
 <p id="pesan" style="color:#f00"></p>
 </div>
 
 <div class="box hidden" id="gameBox">
-<h2 id="judul">Halo!</h2>
+<div class="akun">
+<img id="fotoAkun" class="foto" src="" style="display:none">
+<h3 id="judul">Halo!</h3>
+<p id="emailAkun" style="font-size:13px;color:#aaa"></p>
+<button class="btn-cek" onclick="window.open('https://myaccount.google.com/','_blank')">Cek Akun Anda</button>
+</div>
 <p>Coin: <b id="coin">0</b> 🪙</p>
 <p>Klik: <b id="klik">0</b></p>
 <div class="bebek" onclick="klikBebek()">🦆</div>
@@ -59,19 +65,20 @@ button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-s
 let coin = 0;
 let perKlik = 1;
 let totalKlik = 0;
-let namaUser = "";
 
 function loginBiasa(){
   let n = document.getElementById("nama").value;
   if(!n){ document.getElementById("pesan").innerText = "Isi nama dulu!"; return; }
-  masuk(n);
+  masuk(n, "", "");
 }
 
 function handleGoogle(response){
   try{
     let data = parseJwt(response.credential);
     let nama = data.name || data.email || "Google User";
-    masuk(nama);
+    let email = data.email || "";
+    let foto = data.picture || "";
+    masuk(nama, email, foto);
   }catch(e){
     document.getElementById("pesan").innerText = "Login Google gagal, coba lagi!";
   }
@@ -86,11 +93,16 @@ function parseJwt(token){
   return JSON.parse(jsonPayload);
 }
 
-function masuk(n){
-  namaUser = n;
+function masuk(n, email, foto){
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("gameBox").classList.remove("hidden");
-  document.getElementById("judul").innerText = "Halo, " + namaUser + "!";
+  document.getElementById("judul").innerText = "Halo, " + n + "!";
+  document.getElementById("emailAkun").innerText = email;
+  if(foto){
+    let f = document.getElementById("fotoAkun");
+    f.src = foto;
+    f.style.display = "inline";
+  }
 }
 
 function klikBebek(){
@@ -112,9 +124,7 @@ function beli(tambah){
   }
 }
 
-function logout(){
-  location.reload();
-}
+function logout(){ location.reload(); }
 </script>
 </body>
 </html>
