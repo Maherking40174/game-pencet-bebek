@@ -3,181 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Game Klik Bebek v1.7</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>Pencet Bebek v1.8</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial;text-align:center;margin:0;padding:20px}
-.box{background:#111;border:2px solid #0f0;border-radius:15px;max-width:350px;margin:20px auto;padding:20px;box-shadow:0 0 20px #0f0}
-input{width:90%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
-button{width:95%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
-.btn-login{background:#00f;color:#fff}
-.btn-buat{background:#0f0;color:#000}
-.btn-kembali{background:#555;color:#fff}
-.bebek{font-size:110px;cursor:pointer;user-select:none}
-.bebek:active{transform:scale(0.9)}
-.shop{background:#222;border-radius:10px;padding:10px;margin-top:10px;text-align:left}
+body{font-family:sans-serif;text-align:center;background:#fff8c9;margin:0;padding:20px}
+h1{font-size:28px}
+#bebek{font-size:120px;cursor:pointer;user-select:none;transition:transform .08s}
+#bebek:active{transform:scale(1.15)}
+#koin{font-size:22px;font-weight:bold}
+button{padding:10px 18px;margin:5px;border:none;border-radius:10px;background:#ffcc00;font-weight:bold;cursor:pointer}
+#loginBox,#gameBox{max-width:400px;margin:0 auto;background:white;padding:20px;border-radius:15px;box-shadow:0 0 10px #ccc}
+input{width:90%;padding:10px;margin:5px;border:1px solid #ccc;border-radius:8px}
+#shop{margin-top:15px;background:#fff0a0;padding:10px;border-radius:10px}
 .hidden{display:none}
-#googleBtn{display:flex;justify-content:center;margin:10px 0}
-.foto{width:70px;height:70px;border-radius:50%;border:3px solid #0f0}
-.akun{background:#222;border-radius:10px;padding:10px;margin-bottom:10px}
-.btn-cek{background:#fff;color:#000}
-.link{color:#0af;cursor:pointer;text-decoration:underline;font-size:14px}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div class="box" id="loginBox">
-<h2 style="color:#0f0">🦆 GAME KLIK BEBEK</h2>
-<input id="nama" placeholder="Nama / Email...">
-<input id="pass" type="password" placeholder="Password...">
-<button class="btn-login" onclick="loginBiasa()">LOGIN</button>
-<p class="link" onclick="tampilBuat()">Belum punya akun? Buat Akun di sini!</p>
-<p style="font-size:13px;color:#aaa">--- atau ---</p>
-<div id="g_id_onload"
- data-client_id="181678675734-sp7j4hgqabbf3pr994t20s310tm26c34.apps.googleusercontent.com"
- data-callback="handleGoogle"
- data-auto_prompt="false">
-</div>
-<div id="googleBtn">
-<div class="g_id_signin" data-type="standard" data-size="large" data-theme="outline" data-text="sign_in_with" data-shape="rectangular" data-logo_alignment="left"></div>
-</div>
-<p id="pesan" style="color:#f00"></p>
+<div id="loginBox">
+<h1>🦆 Pencet Bebek v1.8</h1>
+<p>Login dulu biar koin kesimpen!</p>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<br>
+<button onclick="buatAkun()">Buat Akun</button>
+<button onclick="loginEmail()">Login Email</button>
+<br>
+<button onclick="loginGoogle()">Login Google</button>
+<p id="loginMsg"></p>
 </div>
 
-<!-- BUAT AKUN -->
-<div class="box hidden" id="buatBox">
-<h2 style="color:#0f0">📝 BUAT AKUN</h2>
-<input id="bNama" placeholder="Nama Kamu...">
-<input id="bEmail" placeholder="Email Kamu...">
-<input id="bPass" type="password" placeholder="Buat Password...">
-<input id="bPass2" type="password" placeholder="Ulangi Password...">
-<button class="btn-buat" onclick="buatAkun()">BUAT AKUN</button>
-<button class="btn-kembali" onclick="tampilLogin()">Kembali ke Login</button>
-<p id="pesanBuat" style="color:#f00"></p>
-</div>
-
-<!-- GAME -->
-<div class="box hidden" id="gameBox">
-<div class="akun">
-<img id="fotoAkun" class="foto" src="" style="display:none">
-<h3 id="judul">Halo!</h3>
-<p id="emailAkun" style="font-size:13px;color:#aaa"></p>
-<button class="btn-cek" onclick="window.open('https://myaccount.google.com/','_blank')">Cek Akun Anda</button>
-</div>
-<p>Coin: <b id="coin">0</b> 🪙</p>
-<p>Klik: <b id="klik">0</b></p>
-<div class="bebek" onclick="klikBebek()">🦆</div>
+<div id="gameBox" class="hidden">
+<h1>🦆 Pencet Bebek</h1>
+<p id="userInfo"></p>
+<p id="koin">Koin: 0</p>
+<div id="bebek" onclick="pencet()">🦆</div>
 <p>Klik bebeknya!</p>
-<div class="shop">
-<b>🛒 SHOP</b><br>
-<button onclick="beli(1)">+1 / Klik - 50 Coin</button>
-<button onclick="beli(5)">+5 / Klik - 200 Coin</button>
-<button onclick="beli(10)">+10 / Klik - 500 Coin</button>
+<div id="shop">
+<b>SHOP</b><br>
+<button onclick="beli(2,50)">2X CLICK - 50 Koin</button><br>
+<button onclick="beli(3,150)">3X CLICK - 150 Koin</button>
+<p id="shopMsg"></p>
 </div>
-<button onclick="logout()" style="background:#f00;color:#fff;margin-top:10px">LOGOUT</button>
+<button onclick="logout()">Logout</button>
 </div>
 
-<script>
-let coin = 0;
-let perKlik = 1;
-let totalKlik = 0;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-function tampilBuat(){
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("buatBox").classList.remove("hidden");
-}
-function tampilLogin(){
-  document.getElementById("buatBox").classList.add("hidden");
-  document.getElementById("loginBox").classList.remove("hidden");
-}
+// TEMPEL CONFIG KAMU DI SINI
+// Copy yang tadi dari Firebase, yang const firebaseConfig = { ... };
+const firebaseConfig = {
+  apiKey: "PASTE_APIKEY_KAMU",
+  authDomain: "game-klik-bebek.firebaseapp.com",
+  projectId: "game-klik-bebek",
+  storageBucket: "game-klik-bebek.firebasestorage.app",
+  messagingSenderId: "PASTE_SENDERID_KAMU",
+  appId: "PASTE_APPID_KAMU",
+  measurementId: "PASTE_MEASUREMENTID_KAMU"
+};
 
-function buatAkun(){
-  let nama = document.getElementById("bNama").value.trim();
-  let email = document.getElementById("bEmail").value.trim();
-  let p1 = document.getElementById("bPass").value;
-  let p2 = document.getElementById("bPass2").value;
-  let pesan = document.getElementById("pesanBuat");
-  if(!nama || !email || !p1){ pesan.innerText = "Isi semua dulu!"; return; }
-  if(p1 !== p2){ pesan.innerText = "Password nya beda!"; return; }
-  let akun = {nama:nama, email:email, pass:p1};
-  localStorage.setItem("akun_bebek_" + email, JSON.stringify(akun));
-  localStorage.setItem("akun_bebek_" + nama, JSON.stringify(akun));
-  alert("Akun berhasil dibuat! Sekarang login!");
-  tampilLogin();
-  document.getElementById("nama").value = email;
-}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
 
-function loginBiasa(){
-  let n = document.getElementById("nama").value.trim();
-  let p = document.getElementById("pass").value;
-  let data = localStorage.getItem("akun_bebek_" + n);
-  if(data){
-    let akun = JSON.parse(data);
-    if(akun.pass === p){
-      masuk(akun.nama, akun.email, "");
-      return;
-    } else {
-      document.getElementById("pesan").innerText = "Password salah!";
-      return;
-    }
-  }
-  if(!n){ document.getElementById("pesan").innerText = "Isi nama dulu!"; return; }
-  // kalau belum buat akun, langsung masuk sebagai tamu
-  masuk(n, "", "");
-}
+let koin = parseInt(localStorage.getItem("bebekKoin")||"0");
+let perClick = parseInt(localStorage.getItem("bebekPerClick")||"1");
 
-function handleGoogle(response){
-  try{
-    let data = parseJwt(response.credential);
-    masuk(data.name || data.email, data.email || "", data.picture || "");
-  }catch(e){
-    document.getElementById("pesan").innerText = "Login Google gagal, coba lagi!";
-  }
+function updateUI(){
+  document.getElementById("koin").innerText = "Koin: " + koin + " | Per Klik: " + perClick;
 }
+updateUI();
 
-function parseJwt(token){
-  var base64Url = token.split('.')[1];
-  var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-  var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c){
-    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-  }).join(''));
-  return JSON.parse(jsonPayload);
+window.pencet = function(){
+  koin += perClick;
+  localStorage.setItem("bebekKoin", koin);
+  updateUI();
 }
-
-function masuk(n, email, foto){
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("buatBox").classList.add("hidden");
-  document.getElementById("gameBox").classList.remove("hidden");
-  document.getElementById("judul").innerText = "Halo, " + n + "!";
-  document.getElementById("emailAkun").innerText = email;
-  if(foto){
-    let f = document.getElementById("fotoAkun");
-    f.src = foto;
-    f.style.display = "inline";
-  }
-}
-
-function klikBebek(){
-  coin += perKlik;
-  totalKlik++;
-  document.getElementById("coin").innerText = coin;
-  document.getElementById("klik").innerText = totalKlik;
-}
-
-function beli(tambah){
-  let harga = tambah == 1 ? 50 : tambah == 5 ? 200 : 500;
-  if(coin >= harga){
-    coin -= harga;
-    perKlik += tambah;
-    document.getElementById("coin").innerText = coin;
-    alert("Berhasil! Sekarang +" + perKlik + " per klik!");
+window.beli = function(kali, harga){
+  if(koin >= harga){
+    koin -= harga;
+    perClick = kali;
+    localStorage.setItem("bebekKoin", koin);
+    localStorage.setItem("bebekPerClick", perClick);
+    document.getElementById("shopMsg").innerText = "Berhasil beli " + kali + "X CLICK!";
+    updateUI();
   } else {
-    alert("Coin kurang! Butuh " + harga);
+    document.getElementById("shopMsg").innerText = "Koin kurang!";
   }
 }
+window.buatAkun = async function(){
+  let e = document.getElementById("email").value;
+  let p = document.getElementById("pass").value;
+  try{ await createUserWithEmailAndPassword(auth, e, p); }
+  catch(err){ document.getElementById("loginMsg").innerText = err.message; }
+}
+window.loginEmail = async function(){
+  let e = document.getElementById("email").value;
+  let p = document.getElementById("pass").value;
+  try{ await signInWithEmailAndPassword(auth, e, p); }
+  catch(err){ document.getElementById("loginMsg").innerText = err.message; }
+}
+window.loginGoogle = async function(){
+  try{ await signInWithPopup(auth, provider); }
+  catch(err){ document.getElementById("loginMsg").innerText = err.message; }
+}
+window.logout = async function(){ await signOut(auth); }
 
-function logout(){ location.reload(); }
+onAuthStateChanged(auth, (user)=>{
+  if(user){
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("gameBox").classList.remove("hidden");
+    document.getElementById("userInfo").innerText = "Halo, " + user.email;
+    updateUI();
+  } else {
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("gameBox").classList.add("hidden");
+  }
+});
 </script>
 </body>
 </html>
