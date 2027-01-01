@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pencet Bebek V2.4</title>
+<title>Pencet Bebek V2.5</title>
 <style>
 body{font-family:Arial,sans-serif;text-align:center;background:#b3e5fc;margin:0;padding:20px}
 .card{background:white;max-width:400px;margin:0 auto;padding:20px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,0.2);overflow:visible}
@@ -12,16 +12,16 @@ button{padding:12px 20px;border:none;border-radius:12px;font-weight:bold;cursor:
 #bebekBtn:active{transform:scale(0.9)}
 .loginBtn{background:white;border:2px solid #ccc !important}
 .logoutBtn{background:#ff4444;color:white;position:absolute;top:-20px;left:-20px;padding:8px 14px;font-size:13px;z-index:10}
-.guiBtn{background:#333;color:white;position:absolute;top:-20px;right:-20px;width:48px;height:48px;border-radius:50%;padding:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.guiBtn span{display:block;background:white;height:3px;border-radius:2px}
-.guiBtn span:nth-child(1){width:22px}
-.guiBtn span:nth-child(2){width:14px}
+.guiBtn{background:#2196F3;color:white;position:absolute;top:-20px;right:-20px;padding:8px 14px;font-size:18px;z-index:10}
 .shopBtn{background:#ffcc00}
+.payBtn{background:#00c853;color:white;width:90%}
 input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10px}
 .hidden{display:none}
 .topbar{position:relative;padding-top:40px}
 .topbar h2{word-break:break-word}
-#guiMenu{background:#e3f2fd;border-radius:15px;padding:15px;margin-top:10px}
+#guiMenu{background:#e3f2fd;border-radius:15px;padding:15px;margin-top:10px;text-align:left}
+#payPopup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100}
+#payPopup .box{background:white;padding:20px;border-radius:20px;max-width:320px;text-align:center}
 </style>
 </head>
 <body>
@@ -36,22 +36,29 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 <button onclick="loginEmail()" style="background:#2196F3;color:white;">LOGIN</button>
 <button onclick="buatAkun()" style="background:#4CAF50;color:white;">BUAT AKUN</button>
 <p id="loginInfo" style="color:red"></p>
-<p>Versi 2.4</p>
+<p>Versi 2.5</p>
 </div>
 
 <div id="playMenu" class="card hidden">
 <div class="topbar">
 <button class="logoutBtn" onclick="logoutGoogle()">LOG OUT</button>
-<button class="guiBtn" onclick="toggleGui()"><span></span><span></span></button>
+<button class="guiBtn" onclick="toggleGui()">=</button>
 <h2>HALO, <span id="namaUser">Pemain</span>!</h2>
 </div>
 
 <div id="guiMenu" class="hidden">
-<h3>GUI MENU</h3>
+<h3 style="text-align:center">GUI MENU - STOK BAYARAN</h3>
 <p>Nama: <span id="guiNama">Pemain</span></p>
 <p>Koin: <span id="guiKoin">0</span></p>
-<p>Per Klik: <span id="guiPerKlik">1</span></p>
-<button onclick="toggleGui()" style="background:#ff4444;color:white;">TUTUP GUI</button>
+<p>Editor Mode: <span id="editorStatus">TERKUNCI 🔒</span></p>
+<hr>
+<button class="payBtn" onclick="bayar('Tambah Money 1000','Rp 5000',1000)">+1000 Money - Rp 5.000</button>
+<button class="payBtn" onclick="bayar('Tambah Money 2000','Rp 15.000',2000)">+2000 Money - Rp 15.000</button>
+<button class="payBtn" onclick="bayar('Tambah Money 5000','Rp 35.000',5000)">+5000 Money - Rp 35.000</button>
+<button class="payBtn" onclick="bayar('Tambah Money 50000','Rp 50.000',50000)">+50000 Money - Rp 50.000</button>
+<button class="payBtn" style="background:#ff9800" onclick="bayar('Unlock Editor Mode','Rp 100.000',0)">UNLOCK EDITOR MODE - Rp 100.000</button>
+<br>
+<button onclick="toggleGui()" style="background:#ff4444;color:white;width:90%">TUTUP GUI</button>
 </div>
 
 <h1>KOIN: <span id="koin">0</span></h1>
@@ -64,6 +71,19 @@ input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10
 <button class="shopBtn" onclick="beli(150,3)">3X CLICK - 150 Koin</button><br>
 <button class="shopBtn" onclick="beli(500,10)">10X CLICK - 500 Koin</button><br>
 <p id="shopInfo"></p>
+</div>
+
+<div id="payPopup" class="hidden">
+<div class="box">
+<h3 id="payTitle">BAYAR</h3>
+<p id="payHarga"></p>
+<p>1. Transfer ke DANA / QRIS kamu:<br><b>[+62 821 2804 024]</b></p>
+<p>2. Screenshot bukti transfer</p>
+<p>3. Kirim ke WhatsApp Admin buat di aktifin!</p>
+<button onclick="kirimWA()" style="background:#25D366;color:white;">KIRIM BUKTI KE WA</button><br>
+<button onclick="tutupBayar()" style="background:#ff4444;color:white;">TUTUP</button>
+<p style="font-size:12px;color:#888">Ini masih bayaran manual, belum otomatis masuk. Admin yang aktifin manual.</p>
+</div>
 </div>
 
 <script type="module">
@@ -83,6 +103,8 @@ const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 let koin = parseInt(localStorage.getItem("bebekKoin") || "0");
 let perKlik = parseInt(localStorage.getItem("bebekPerKlik") || "1");
+let itemBayar = "";
+let hargaBayar = "";
 function updateUI(){
   document.getElementById("koin").innerText = koin;
   document.getElementById("perKlik").innerText = perKlik;
@@ -97,9 +119,17 @@ window.beli = function(harga, kelipatan){
   if(koin >= harga){ koin -= harga; perKlik = kelipatan; document.getElementById("shopInfo").innerText = "Berhasil beli! Per klik jadi " + kelipatan; updateUI(); }
   else { document.getElementById("shopInfo").innerText = "Koin kurang!"; }
 }
-window.toggleGui = function(){
-  document.getElementById("guiMenu").classList.toggle("hidden");
-  updateUI();
+window.toggleGui = function(){ document.getElementById("guiMenu").classList.toggle("hidden"); updateUI(); }
+window.bayar = function(nama, harga, money){
+  itemBayar = nama; hargaBayar = harga;
+  document.getElementById("payTitle").innerText = nama;
+  document.getElementById("payHarga").innerText = "Harga: " + harga;
+  document.getElementById("payPopup").classList.remove("hidden");
+}
+window.tutupBayar = function(){ document.getElementById("payPopup").classList.add("hidden"); }
+window.kirimWA = function(){
+  let pesan = "Halo! Aku mau beli " + itemBayar + " - " + hargaBayar + " di Pencet Bebek. Ini bukti transfernya!";
+  window.open("https://wa.me/62xxxxxxxxxx?text=" + encodeURIComponent(pesan), "_blank");
 }
 window.loginGoogle = function(){ signInWithPopup(auth, provider).catch((e)=>{ document.getElementById("loginInfo").innerText = e.message; }); }
 window.loginEmail = function(){
