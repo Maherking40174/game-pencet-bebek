@@ -3,152 +3,204 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pencet Bebek V2.5</title>
+<title>Pencet Bebek - V2.6</title>
 <style>
-body{font-family:Arial,sans-serif;text-align:center;background:#b3e5fc;margin:0;padding:20px}
-.card{background:white;max-width:400px;margin:0 auto;padding:20px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,0.2);overflow:visible}
-button{padding:12px 20px;border:none;border-radius:12px;font-weight:bold;cursor:pointer;margin:5px}
-#bebekBtn{font-size:100px;background:none;padding:0}
-#bebekBtn:active{transform:scale(0.9)}
-.loginBtn{background:white;border:2px solid #ccc !important}
-.logoutBtn{background:#ff4444;color:white;position:absolute;top:-20px;left:-20px;padding:8px 14px;font-size:13px;z-index:10}
-.guiBtn{background:#2196F3;color:white;position:absolute;top:-20px;right:-20px;padding:8px 14px;font-size:18px;z-index:10}
-.shopBtn{background:#ffcc00}
-.payBtn{background:#00c853;color:white;width:90%}
-input{width:90%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10px}
-.hidden{display:none}
-.topbar{position:relative;padding-top:40px}
-.topbar h2{word-break:break-word}
-#guiMenu{background:#e3f2fd;border-radius:15px;padding:15px;margin-top:10px;text-align:left}
-#payPopup{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:100}
-#payPopup .box{background:white;padding:20px;border-radius:20px;max-width:320px;text-align:center}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#ffe600;text-align:center;overflow-x:hidden}
+  #topBar{display:flex;justify-content:space-between;align-items:center;padding:10px}
+  #logoutBtn{background:#ff3b30;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:bold;display:none}
+  #menuBtn{background:#000;color:#fff;border:none;width:40px;height:40px;border-radius:50%;font-size:20px}
+  #loginBox{margin-top:60px}
+  #loginBox h1{font-size:40px}
+  #loginBox button{padding:14px 22px;border:none;border-radius:14px;font-size:18px;font-weight:bold;margin:8px}
+  #googleBtn{background:#fff}
+  #buatAkunBtn{background:#000;color:#fff}
+  #game{display:none}
+  #coinText{font-size:28px;font-weight:bold;margin:10px}
+  #bebek{font-size:130px;cursor:pointer;user-select:none;transition:transform .08s}
+  #bebek:active{transform:scale(.9)}
+  #shopBtn,#payBtn{padding:12px 20px;border:none;border-radius:12px;font-weight:bold;margin:6px;font-size:16px}
+  #shopBtn{background:#fff}
+  #payBtn{background:#000;color:#fff}
+  .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:99;justify-content:center;align-items:center}
+  .modalBox{background:#fff;width:90%;max-width:380px;border-radius:18px;padding:20px;text-align:left}
+  .modalBox h2{text-align:center;margin-bottom:10px}
+  .item{display:flex;justify-content:space-between;align-items:center;background:#f2f2f2;padding:10px;border-radius:10px;margin:8px 0}
+  .item button{background:#00c853;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold}
+  .closeBtn{background:#ff3b30;color:#fff;border:none;width:100%;padding:12px;border-radius:10px;font-weight:bold;font-size:16px;margin-top:10px}
+  .payInfo{background:#fff3cd;padding:10px;border-radius:10px;font-size:14px;margin:10px 0;text-align:center}
+  input{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
 </style>
 </head>
 <body>
 
-<div id="loginMenu" class="card">
-<h1>PENCET BEBEK</h1>
-<p>Login dulu buat main!</p>
-<button class="loginBtn" onclick="loginGoogle()">G Login Google</button><br><br>
-<input type="email" id="emailLogin" placeholder="Email">
-<input type="password" id="passLogin" placeholder="Password">
-<br>
-<button onclick="loginEmail()" style="background:#2196F3;color:white;">LOGIN</button>
-<button onclick="buatAkun()" style="background:#4CAF50;color:white;">BUAT AKUN</button>
-<p id="loginInfo" style="color:red"></p>
-<p>Versi 2.5</p>
+<div id="topBar">
+  <button id="logoutBtn" onclick="logout()">LOG OUT</button>
+  <div id="userEmail" style="font-size:13px;font-weight:bold"></div>
+  <button id="menuBtn" onclick="openPay()">=</button>
 </div>
 
-<div id="playMenu" class="card hidden">
-<div class="topbar">
-<button class="logoutBtn" onclick="logoutGoogle()">LOG OUT</button>
-<button class="guiBtn" onclick="toggleGui()">=</button>
-<h2>HALO, <span id="namaUser">Pemain</span>!</h2>
+<div id="loginBox">
+  <h1>🦆<br>PENCET BEBEK</h1>
+  <p style="margin:10px">Login dulu buat nyimpen saldo!</p>
+  <button id="googleBtn" onclick="loginGoogle()">Login dengan Google</button><br>
+  <button id="buatAkunBtn" onclick="showBuatAkun()">Buat Akun</button>
+  <div id="buatAkunBox" style="display:none;margin-top:10px">
+    <input id="emailInput" type="email" placeholder="Email">
+    <input id="passInput" type="password" placeholder="Password">
+    <button onclick="buatAkun()" style="background:#000;color:#fff">Daftar</button>
+    <button onclick="loginEmail()" style="background:#4285F4;color:#fff">Login Email</button>
+  </div>
+  <p id="loginMsg" style="margin-top:10px;color:red"></p>
 </div>
 
-<div id="guiMenu" class="hidden">
-<h3 style="text-align:center">GUI MENU - STOK BAYARAN</h3>
-<p>Nama: <span id="guiNama">Pemain</span></p>
-<p>Koin: <span id="guiKoin">0</span></p>
-<p>Editor Mode: <span id="editorStatus">TERKUNCI 🔒</span></p>
-<hr>
-<button class="payBtn" onclick="bayar('Tambah Money 1000','Rp 5000',1000)">+1000 Money - Rp 5.000</button>
-<button class="payBtn" onclick="bayar('Tambah Money 2000','Rp 15.000',2000)">+2000 Money - Rp 15.000</button>
-<button class="payBtn" onclick="bayar('Tambah Money 5000','Rp 35.000',5000)">+5000 Money - Rp 35.000</button>
-<button class="payBtn" onclick="bayar('Tambah Money 50000','Rp 50.000',50000)">+50000 Money - Rp 50.000</button>
-<button class="payBtn" style="background:#ff9800" onclick="bayar('Unlock Editor Mode','Rp 100.000',0)">UNLOCK EDITOR MODE - Rp 100.000</button>
-<br>
-<button onclick="toggleGui()" style="background:#ff4444;color:white;width:90%">TUTUP GUI</button>
+<div id="game">
+  <div id="coinText">💰 <span id="coins">0</span> Koin | Per Klik: <span id="perClick">1</span></div>
+  <div id="bebek" onclick="klikBebek()">🦆</div>
+  <p>Pencet bebek nya!</p>
+  <button id="shopBtn" onclick="openShop()">🛒 SHOP</button>
+  <button id="payBtn" onclick="openPay()">💰 BAYAR / TOP UP</button>
 </div>
 
-<h1>KOIN: <span id="koin">0</span></h1>
-<button id="bebekBtn" onclick="klikBebek()">🦆</button>
-<p>Klik bebek nya!</p>
-<p>Per Klik: <span id="perKlik">1</span> koin</p>
-<hr>
-<h3>SHOP</h3>
-<button class="shopBtn" onclick="beli(50,2)">2X CLICK - 50 Koin</button><br>
-<button class="shopBtn" onclick="beli(150,3)">3X CLICK - 150 Koin</button><br>
-<button class="shopBtn" onclick="beli(500,10)">10X CLICK - 500 Koin</button><br>
-<p id="shopInfo"></p>
+<!-- SHOP -->
+<div id="shopModal" class="modal" onclick="if(event.target==this) closeShop()">
+  <div class="modalBox">
+    <h2>🛒 SHOP</h2>
+    <div class="item"><span>2X CLICK - 50 Koin</span><button onclick="beli(50,2)">BELI</button></div>
+    <div class="item"><span>3X CLICK - 150 Koin</span><button onclick="beli(150,3)">BELI</button></div>
+    <div class="item"><span>5X CLICK - 500 Koin</span><button onclick="beli(500,5)">BELI</button></div>
+    <button class="closeBtn" onclick="closeShop()">TUTUP</button>
+  </div>
 </div>
 
-<div id="payPopup" class="hidden">
-<div class="box">
-<h3 id="payTitle">BAYAR</h3>
-<p id="payHarga"></p>
-<p>1. Transfer ke DANA / QRIS kamu:<br><b>[+62 821 2804 024]</b></p>
-<p>2. Screenshot bukti transfer</p>
-<p>3. Kirim ke WhatsApp Admin buat di aktifin!</p>
-<button onclick="kirimWA()" style="background:#25D366;color:white;">KIRIM BUKTI KE WA</button><br>
-<button onclick="tutupBayar()" style="background:#ff4444;color:white;">TUTUP</button>
-<p style="font-size:12px;color:#888">Ini masih bayaran manual, belum otomatis masuk. Admin yang aktifin manual.</p>
-</div>
+<!-- BAYAR / TOP UP -->
+<div id="payModal" class="modal" onclick="if(event.target==this) closePay()">
+  <div class="modalBox">
+    <h2>💰 TOP UP KOIN</h2>
+    <div class="payInfo">Transfer manual ke DANA / QRIS, terus kirim bukti ke WA. Admin bakal tambahin koin kamu manual!</div>
+    <div class="item"><span>+1000 Koin - Rp 5.000</span><button onclick="pilihTopup(1000,5000)">PILIH</button></div>
+    <div class="item"><span>+2000 Koin - Rp 15.000</span><button onclick="pilihTopup(2000,15000)">PILIH</button></div>
+    <div class="item"><span>+5000 Koin - Rp 35.000</span><button onclick="pilihTopup(5000,35000)">PILIH</button></div>
+    <div class="item"><span>+50000 Koin - Rp 50.000</span><button onclick="pilihTopup(50000,50000)">PILIH</button></div>
+    <div class="item"><span>Unlock Editor Mode - Rp 100.000</span><button onclick="pilihTopup(0,100000)">PILIH</button></div>
+    <div class="payInfo" id="payDetail">Pilih dulu paket nya di atas!<br>DANA: +62 821 2804 024</div>
+    <button onclick="kirimWA()" style="background:#25D366;color:#fff;border:none;width:100%;padding:12px;border-radius:10px;font-weight:bold">KIRIM BUKTI KE WA</button>
+    <button class="closeBtn" onclick="closePay()">TUTUP</button>
+  </div>
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDLZWd33ay2YJmRZXmW80nLywXxi4lz0Tg",
-  authDomain: "game-klik-bebek.firebaseapp.com",
-  projectId: "game-klik-bebek",
-  storageBucket: "game-klik-bebek.firebasestorage.app",
-  messagingSenderId: "181678675734",
-  appId: "1:181678675734:web:3cf1667ccd94a6c0b6a237",
-  measurementId: "G-WM1EXJ9BR5"
+  apiKey: "AIzaSyB4yKj-2f4bF5C8xE6gH1tZ9pQ2mL7nR8sT0u",
+  authDomain: "game-klik-bebek.firebaseapp.com",
+  projectId: "game-klik-bebek",
+  storageBucket: "game-klik-bebek.firebasestorage.app",
+  messagingSenderId: "604007847153",
+  appId: "1:604007847153:web:0d26e5e8a54c2f74e1c1b9"
 };
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
-let koin = parseInt(localStorage.getItem("bebekKoin") || "0");
-let perKlik = parseInt(localStorage.getItem("bebekPerKlik") || "1");
-let itemBayar = "";
-let hargaBayar = "";
+
+let coins = 0;
+let perClick = 1;
+let selectedKoin = 0;
+let selectedHarga = 0;
+let currentUser = null;
+
+window.loginGoogle = async () => {
+  try { await signInWithPopup(auth, provider); }
+  catch(e){ document.getElementById("loginMsg").innerText = e.message; }
+};
+window.showBuatAkun = () => {
+  document.getElementById("buatAkunBox").style.display = "block";
+};
+window.buatAkun = async () => {
+  let e = document.getElementById("emailInput").value;
+  let p = document.getElementById("passInput").value;
+  try { await createUserWithEmailAndPassword(auth, e, p); }
+  catch(err){ document.getElementById("loginMsg").innerText = err.message; }
+};
+window.loginEmail = async () => {
+  let e = document.getElementById("emailInput").value;
+  let p = document.getElementById("passInput").value;
+  try { await signInWithEmailAndPassword(auth, e, p); }
+  catch(err){ document.getElementById("loginMsg").innerText = err.message; }
+};
+window.logout = async () => { await signOut(auth); location.reload(); };
+
+async function loadData(uid){
+  let ref = doc(db, "users", uid);
+  let snap = await getDoc(ref);
+  if(snap.exists()){
+    coins = snap.data().coins || 0;
+    perClick = snap.data().perClick || 1;
+  } else {
+    await setDoc(ref, { coins: 0, perClick: 1, email: currentUser.email });
+  }
+  updateUI();
+}
+async function saveData(){
+  if(!currentUser) return;
+  await setDoc(doc(db, "users", currentUser.uid), { coins: coins, perClick: perClick, email: currentUser.email });
+}
 function updateUI(){
-  document.getElementById("koin").innerText = koin;
-  document.getElementById("perKlik").innerText = perKlik;
-  document.getElementById("guiKoin").innerText = koin;
-  document.getElementById("guiPerKlik").innerText = perKlik;
-  localStorage.setItem("bebekKoin", koin);
-  localStorage.setItem("bebekPerKlik", perKlik);
+  document.getElementById("coins").innerText = coins;
+  document.getElementById("perClick").innerText = perClick;
 }
-updateUI();
-window.klikBebek = function(){ koin += perKlik; updateUI(); }
-window.beli = function(harga, kelipatan){
-  if(koin >= harga){ koin -= harga; perKlik = kelipatan; document.getElementById("shopInfo").innerText = "Berhasil beli! Per klik jadi " + kelipatan; updateUI(); }
-  else { document.getElementById("shopInfo").innerText = "Koin kurang!"; }
-}
-window.toggleGui = function(){ document.getElementById("guiMenu").classList.toggle("hidden"); updateUI(); }
-window.bayar = function(nama, harga, money){
-  itemBayar = nama; hargaBayar = harga;
-  document.getElementById("payTitle").innerText = nama;
-  document.getElementById("payHarga").innerText = "Harga: " + harga;
-  document.getElementById("payPopup").classList.remove("hidden");
-}
-window.tutupBayar = function(){ document.getElementById("payPopup").classList.add("hidden"); }
-window.kirimWA = function(){
-  let pesan = "Halo! Aku mau beli " + itemBayar + " - " + hargaBayar + " di Pencet Bebek. Ini bukti transfernya!";
-  window.open("https://wa.me/62xxxxxxxxxx?text=" + encodeURIComponent(pesan), "_blank");
-}
-window.loginGoogle = function(){ signInWithPopup(auth, provider).catch((e)=>{ document.getElementById("loginInfo").innerText = e.message; }); }
-window.loginEmail = function(){
-  let e = document.getElementById("emailLogin").value;
-  let p = document.getElementById("passLogin").value;
-  signInWithEmailAndPassword(auth, e, p).catch((err)=>{ document.getElementById("loginInfo").innerText = err.message; });
-}
-window.buatAkun = function(){
-  let e = document.getElementById("emailLogin").value;
-  let p = document.getElementById("passLogin").value;
-  createUserWithEmailAndPassword(auth, e, p).catch((err)=>{ document.getElementById("loginInfo").innerText = err.message; });
-}
-window.logoutGoogle = function(){
-  signOut(auth).then(()=>{ document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); });
-}
-onAuthStateChanged(auth, (user)=>{
-  if(user){ document.getElementById("loginMenu").classList.add("hidden"); document.getElementById("playMenu").classList.remove("hidden"); document.getElementById("namaUser").innerText = user.displayName || user.email.split("@")[0]; document.getElementById("guiNama").innerText = user.displayName || user.email.split("@")[0]; }
-  else { document.getElementById("loginMenu").classList.remove("hidden"); document.getElementById("playMenu").classList.add("hidden"); }
+window.klikBebek = () => {
+  coins += perClick;
+  updateUI();
+  saveData();
+};
+window.beli = (harga, kali) => {
+  if(coins >= harga){
+    coins -= harga;
+    perClick = kali;
+    updateUI(); saveData();
+    alert("Berhasil beli " + kali + "X CLICK!");
+  } else { alert("Koin kurang!"); }
+};
+
+// SHOP
+window.openShop = () => { document.getElementById("shopModal").style.display = "flex"; };
+window.closeShop = () => { document.getElementById("shopModal").style.display = "none"; };
+
+// BAYAR - UDAH DIBENERIN, GA AUTO MUNCUL
+window.openPay = () => { document.getElementById("payModal").style.display = "flex"; };
+window.closePay = () => { document.getElementById("payModal").style.display = "none"; };
+
+window.pilihTopup = (koin, harga) => {
+  selectedKoin = koin; selectedHarga = harga;
+  let teks = koin > 0 ? "+" + koin + " Koin - Rp " + harga : "Unlock Editor Mode - Rp " + harga;
+  document.getElementById("payDetail").innerHTML = "Kamu pilih: <b>" + teks + "</b><br>Transfer ke DANA: GANTI_NOMOR_DANA_KAMU<br>Abis transfer, pencet KIRIM BUKTI KE WA!";
+};
+window.kirimWA = () => {
+  if(selectedHarga == 0){ alert("Pilih paket dulu!"); return; }
+  let pesan = "Halo! Saya mau top up Pencet Bebek. Paket: " + selectedHarga + " - Koin: " + selectedKoin + ". Ini bukti transfer saya.";
+ window.open("https://wa.me/628212804024?text=" + encodeURIComponent(pesan), "_blank");
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if(user){
+    currentUser = user;
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    document.getElementById("logoutBtn").style.display = "block";
+    document.getElementById("userEmail").innerText = user.email;
+    await loadData(user.uid);
+  }
 });
+
+// PASTIIN POPUP KE-SEMBUNYI PAS AWAL BUKA
+document.getElementById("payModal").style.display = "none";
+document.getElementById("shopModal").style.display = "none";
 </script>
 </body>
 </html>
